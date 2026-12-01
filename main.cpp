@@ -24,7 +24,11 @@ int main() {
 
     b.pop_back();
     std::cout << "After pop_back: b.size = " << b.size()
-              << ", b.back = " << b.back() << ", a.back = " << a.back() << '\n';
+              << ", b.back = " << b.back() << ", a.back = " << a.back()
+              << ", b.capacity = " << b.capacity() << '\n';
+    b.shrink_to_fit();
+    std::cout << "After shrink_to_fit: b.size = " << b.size()
+              << ", b.capacity = " << b.capacity() << '\n';
     b.push_back(4);
 
     // Перемещение

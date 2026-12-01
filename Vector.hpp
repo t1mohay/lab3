@@ -190,6 +190,12 @@ public:
         reallocate(new_cap);
     }
 
+    void shrink_to_fit() {
+        if (size_ < capacity_) {
+            reallocate(size_);
+        }
+    }
+
     void push_back(T value) {
         if (size_ == capacity_) {
             reserve(capacity_ == 0 ? 1 : capacity_ * 2);
