@@ -39,6 +39,11 @@ private:
         BasicIterator() noexcept = default;
         explicit BasicIterator(pointer ptr) noexcept : ptr_(ptr) {}
 
+        template <typename OtherElement>
+            requires std::is_convertible_v<OtherElement*, pointer>
+        BasicIterator(const BasicIterator<OtherElement>& other) noexcept
+            : ptr_(other.operator->()) {}
+
         reference operator*() const noexcept {
             return *ptr_;
         }
