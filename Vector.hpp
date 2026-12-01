@@ -2,7 +2,6 @@
 #include <cstddef>
 #include <new>
 #include <stdexcept>
-#include <utility>
 #include <iterator>
 #include <concepts>
 #include <type_traits>
@@ -110,23 +109,9 @@ public:
     Vector() noexcept = default;
 
     Vector(const Vector& other) {
-        if (other.size_ == 0) {
-            return;
-        }
-
         pointer new_data = allocate_raw(other.size_);
-        size_type constructed = 0;
-
-        try {
-            for (; constructed < other.size_; ++constructed) {
-                new (new_data + constructed) T(other.data_[constructed]);
-            }
-        } catch (...) {
-            for (size_type i = 0; i < constructed; ++i) {
-                new_data[i].~T();
-            }
-            deallocate_raw(new_data);
-            throw;
+        for (size_type i = 0; i < other.size_; ++i) {
+            new (new_data + i) T(other.data_[i]);
         }
 
         data_ = new_data;
@@ -149,18 +134,8 @@ public:
         }
 
         pointer new_data = allocate_raw(other.size_);
-        size_type constructed = 0;
-
-        try {
-            for (; constructed < other.size_; ++constructed) {
-                new (new_data + constructed) T(other.data_[constructed]);
-            }
-        } catch (...) {
-            for (size_type i = 0; i < constructed; ++i) {
-                new_data[i].~T();
-            }
-            deallocate_raw(new_data);
-            throw;
+        for (size_type i = 0; i < other.size_; ++i) {
+            new (new_data + i) T(other.data_[i]);
         }
 
         destroy_range(0, size_);
@@ -215,19 +190,11 @@ public:
         reallocate(new_cap);
     }
 
-    void push_back(const T& value) {
+    void push_back(T value) {
         if (size_ == capacity_) {
             reserve(capacity_ == 0 ? 1 : capacity_ * 2);
         }
         new (data_ + size_) T(value);
-        ++size_;
-    }
-
-    void push_back(T&& value) {
-        if (size_ == capacity_) {
-            reserve(capacity_ == 0 ? 1 : capacity_ * 2);
-        }
-        new (data_ + size_) T(std::move(value));
         ++size_;
     }
 
@@ -313,18 +280,8 @@ private:
 
     void reallocate(size_type new_cap) {
         T* new_data = allocate_raw(new_cap);
-        size_type constructed = 0;
-
-        try {
-            for (; constructed < size_; ++constructed) {
-                new (new_data + constructed) T(std::move_if_noexcept(data_[constructed]));
-            }
-        } catch (...) {
-            for (size_type i = 0; i < constructed; ++i) {
-                new_data[i].~T();
-            }
-            deallocate_raw(new_data);
-            throw;
+        for (size_type i = 0; i < size_; ++i) {
+            new (new_data + i) T(data_[i]);
         }
 
         destroy_range(0, size_);
