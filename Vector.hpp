@@ -26,16 +26,18 @@ public:
     using pointer = T*;
     using const_pointer = const T*;
 
-    class Iterator {
+private:
+    template <typename Element>
+    class BasicIterator {
     public:
-        using value_type = T;
+        using value_type = std::remove_cv_t<Element>;
         using difference_type = std::ptrdiff_t;
-        using pointer = T*;
-        using reference = T&;
+        using pointer = Element*;
+        using reference = Element&;
         using iterator_category = std::random_access_iterator_tag;
 
-        Iterator() noexcept = default;
-        explicit Iterator(pointer ptr) noexcept : ptr_(ptr) {}
+        BasicIterator() noexcept = default;
+        explicit BasicIterator(pointer ptr) noexcept : ptr_(ptr) {}
 
         reference operator*() const noexcept {
             return *ptr_;
@@ -49,62 +51,66 @@ public:
             return ptr_[offset];
         }
 
-        Iterator& operator++() noexcept {
+        BasicIterator& operator++() noexcept {
             ++ptr_;
             return *this;
         }
 
-        Iterator operator++(int) noexcept {
-            Iterator old = *this;
+        BasicIterator operator++(int) noexcept {
+            BasicIterator old = *this;
             ++(*this);
             return old;
         }
 
-        Iterator& operator--() noexcept {
+        BasicIterator& operator--() noexcept {
             --ptr_;
             return *this;
         }
 
-        Iterator operator--(int) noexcept {
-            Iterator old = *this;
+        BasicIterator operator--(int) noexcept {
+            BasicIterator old = *this;
             --(*this);
             return old;
         }
 
-        Iterator& operator+=(difference_type offset) noexcept {
+        BasicIterator& operator+=(difference_type offset) noexcept {
             ptr_ += offset;
             return *this;
         }
 
-        Iterator& operator-=(difference_type offset) noexcept {
+        BasicIterator& operator-=(difference_type offset) noexcept {
             ptr_ -= offset;
             return *this;
         }
 
-        friend Iterator operator+(Iterator it, difference_type offset) noexcept {
+        friend BasicIterator operator+(BasicIterator it, difference_type offset) noexcept {
             it += offset;
             return it;
         }
 
-        friend Iterator operator+(difference_type offset, Iterator it) noexcept {
+        friend BasicIterator operator+(difference_type offset, BasicIterator it) noexcept {
             it += offset;
             return it;
         }
 
-        friend Iterator operator-(Iterator it, difference_type offset) noexcept {
+        friend BasicIterator operator-(BasicIterator it, difference_type offset) noexcept {
             it -= offset;
             return it;
         }
 
-        friend difference_type operator-(Iterator left, Iterator right) noexcept {
+        friend difference_type operator-(BasicIterator left, BasicIterator right) noexcept {
             return left.ptr_ - right.ptr_;
         }
 
-        auto operator<=>(const Iterator&) const noexcept = default;
+        auto operator<=>(const BasicIterator&) const noexcept = default;
 
     private:
         pointer ptr_ = nullptr;
     };
+
+public:
+    using Iterator = BasicIterator<T>;
+    using ConstIterator = BasicIterator<const T>;
 
     Vector() noexcept = default;
 
@@ -222,6 +228,14 @@ public:
 
     Iterator end() noexcept {
         return Iterator(data_ + size_);
+    }
+
+    ConstIterator begin() const noexcept {
+        return ConstIterator(data_);
+    }
+
+    ConstIterator end() const noexcept {
+        return ConstIterator(data_ + size_);
     }
 
     reference front() noexcept {
